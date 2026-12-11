@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    BONELAB Quest 2 (Android ARM64, MelonLoader 0.6.x Il2Cpp) code mod.
+    Set BonelabDir to a folder holding MelonLoader/net6 + MelonLoader/Il2CppAssemblies
+    copied from your headset (/sdcard/Android/data/com.StressLevelZero.BONELAB/files/MelonLoader).
+      dotnet build -c Release -p:BonelabDir=/path/to/BonelabQuest
+  -->
+  <PropertyGroup>
+    <TargetFramework Condition="Exists('$(MSBuildProjectDirectory)/BonelabQuest/MelonLoader/net8') Or Exists('$(BonelabDir)/MelonLoader/net8')">net8.0</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net6.0</TargetFramework>
+    <AssemblyName>RealisticBrawl</AssemblyName>
+    <RootNamespace>RealisticBrawl</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <BonelabDir Condition="'$(BonelabDir)' == ''">$(MSBuildProjectDirectory)/../BonelabQuest</BonelabDir>
+    <MLDir>$(BonelabDir)/MelonLoader</MLDir>
+    <Il2CppDir>$(MLDir)/Il2CppAssemblies</Il2CppDir>
+    <MLNet Condition="Exists('$(MLDir)/net8')">$(MLDir)/net8</MLNet>
+    <MLNet Condition="'$(MLNet)' == ''">$(MLDir)/net6</MLNet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(MLNet)/MelonLoader.dll" Private="false" />
+    <Reference Include="$(MLNet)/0Harmony.dll" Private="false" />
+    <Reference Include="$(MLNet)/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(MLNet)/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(Il2CppDir)/*.dll" Private="false" />
+    <Reference Include="$(BonelabDir)/Mods/BoneLib.dll" Private="false" />
+  </ItemGroup>
+</Project>

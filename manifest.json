@@ -1,0 +1,11 @@
+{
+  "name": "Realistic Brawl & Euphoria",
+  "id": "lukezweygardt00-ux.RealisticBrawl",
+  "version": "1.1.0",
+  "author": "lukezweygardt00-ux",
+  "description": "Euphoria-style active ragdolls, fall impacts, 75/25 fight-or-flight, toughness meter, bone breaks with procedural cracking foley, bullet holes, punch blood and bloody footprints. Quest 2 / MelonLoader 0.6.",
+  "platform": "Quest",
+  "framework": "MelonLoader 0.6.x",
+  "dependencies": ["BoneLib"],
+  "repository": "https://github.com/lukezweygardt00-ux/RealisticBrawl"
+}
