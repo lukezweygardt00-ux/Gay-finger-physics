@@ -1,0 +1,87 @@
+name: Unzip uploaded source
+
+# Put this file at: .github/workflows/unzip-source.yml
+# Upload any .zip to the repo's main page (root) and this runs by itself.
+# It extracts the zip into the repo, deletes the zip, commits, then starts the
+# "Build mod" workflow. You can also run it by hand from the Actions tab.
+
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract every zip in the repo root
+        id: extract
+        run: |
+          shopt -s nullglob
+          zips=(./*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "No zip files in the repo root. Nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for z in "${zips[@]}"; do
+            echo "== Extracting $z =="
+            tmp=$(mktemp -d)
+            unzip -q -o "$z" -d "$tmp"
+
+            # Ignore junk that zips from Windows/macOS often carry
+            rm -rf "$tmp/__MACOSX" "$tmp/.git"
+            find "$tmp" -name '.DS_Store' -delete
+
+            # If everything sits inside ONE top-level folder, step into it
+            src="$tmp"
+            entries=("$tmp"/* "$tmp"/.[!.]*)
+            count=0; only=""
+            for e in "${entries[@]}"; do
+              [ -e "$e" ] && { count=$((count+1)); only="$e"; }
+            done
+            if [ "$count" -eq 1 ] && [ -d "$only" ]; then
+              src="$only"
+              echo "Zip has a single top folder, stripping it: $(basename "$only")"
+            fi
+
+            # Never overwrite workflows (GITHUB_TOKEN is not allowed to change them)
+            rm -rf "$src/.github"
+
+            # Copy into the repo, overwriting existing files
+            cp -a "$src"/. .
+
+            # Remove the zip so it does not sit on the homepage
+            rm -f "$z"
+            rm -rf "$tmp"
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: steps.extract.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Auto-extract uploaded source zip"
+            git push
+          fi
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows,
+      # so start the build explicitly. Delete this step if you want to build by hand.
+      - name: Start the build
+        if: steps.extract.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref "${{ github.ref_name }}"
